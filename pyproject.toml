@@ -12,6 +12,7 @@ dependencies =[
 ]
 
 [dependency-groups]
+docs = ["zensical>=0.0.29"]
 dev = [
     # example deps
     "beautifulsoup4",

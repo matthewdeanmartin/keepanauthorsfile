@@ -1,40 +1,19 @@
 """Command-line interface for Keep an AUTHORS File."""
 
 import argparse
-import re
 import subprocess
 import sys
 from pathlib import Path
 
-from .core import HEADER, InvalidAuthors, parse, parse_entry
+from .core import HEADER, InvalidAuthors, parse
+from .folk import DIALECTS, import_authors
 
 
 def inspect_lines(data: bytes) -> str:
     """Account for every source line, keeping ambiguous text for review."""
-    report = []
-    for i, line in enumerate(data.decode().splitlines(), 1):
-        text = line.strip()
-        if not text:
-            label = "blank"
-        elif text.startswith("#"):
-            label = "heading/comment"
-        elif re.fullmatch(r"[-*] \[.+\]\(https?://\S+\)", text):
-            label = "linked profile"
-        elif re.fullmatch(r"[-*] .+ -- .+", text):
-            label = "described credit"
-        elif re.search(r"<https?://[^>]+>", text):
-            label = "angle link"
-        elif text.startswith(("- ", "* ")):
-            label = "list item"
-        else:
-            try:
-                entry = parse_entry(text)
-            except ValueError:
-                label = "review"
-            else:
-                label = "contact candidate" if entry.email or entry.url else "name or prose"
-        report.append(f"{i:4}  {label:18} {line}")
-    return "\n".join(report)
+    return "\n".join(
+        f"{line.number:4}  {line.syntax:18} {line.raw}" for line in import_authors(data).lines
+    )
 
 
 def suggestions(names: set[str], since: str | None) -> str:
@@ -82,9 +61,15 @@ def main() -> int:
     render.add_argument("--format", choices=["markdown"], default="markdown")
     render.add_argument("--include-email", action="store_true")
     inspect = commands.add_parser("inspect", help="Annotate legacy lines locally for manual review")
+    detect = commands.add_parser("detect", help="Identify structured credit syntax")
+    convert = commands.add_parser("import", help="Convert structured credits to an AUTHORS draft")
+    convert.add_argument("--dialect", choices=DIALECTS, default="auto")
+    convert.add_argument("--format", choices=["authors", "json"], default="authors")
+    convert.add_argument("--report", action="store_true", help="Print accounting to stderr")
+    convert.add_argument("--dry-run", action="store_true", help="Report without emitting a draft")
     suggest = commands.add_parser("suggest", help="List unmatched Git names for review")
     suggest.add_argument("--since", metavar="REV")
-    for command in [init, check, export, render, inspect, suggest]:
+    for command in [init, check, export, render, inspect, detect, convert, suggest]:
         command.add_argument("file", type=Path, nargs="?", default=Path("AUTHORS"))
     args = parser.parse_args()
     path = args.file
@@ -100,6 +85,29 @@ def main() -> int:
                 output.write(doc.source)
             return 0
         data = path.read_bytes()
+        if args.action in ("import", "detect"):
+            result = import_authors(data, dialect=getattr(args, "dialect", "auto"))
+            if args.action == "detect":
+                print(result.dialect)
+                return 0
+            blocked = bool(result.review or not result.authors)
+            if args.report or args.dry_run or blocked:
+                print(
+                    f"{result.dialect}: {len(result.authors)} credits, "
+                    f"{len(result.review)} for review, {len(result.lines)} lines",
+                    file=sys.stderr,
+                )
+                for item in result.review:
+                    print(f"{path}:{item.number}: {item.reason}", file=sys.stderr)
+            if args.dry_run:
+                return int(blocked)
+            if args.format == "json":
+                print(result.to_json())
+                return 0
+            if blocked:
+                return 1
+            print(result.to_authors(), end="")
+            return 0
         if args.action == "inspect":
             print(inspect_lines(data))
             return 0
@@ -113,9 +121,9 @@ def main() -> int:
         elif args.action == "render":
             print(doc.markdown(include_email=args.include_email))
         elif args.action == "suggest":
-            result = suggestions({a.name for a in doc.authors}, args.since)
-            if result:
-                print(result)
+            names = suggestions({a.name for a in doc.authors}, args.since)
+            if names:
+                print(names)
     except InvalidAuthors as exc:
         for error in exc.errors:
             print(f"{path}:{error.line}: {error.code} {error.message}", file=sys.stderr)

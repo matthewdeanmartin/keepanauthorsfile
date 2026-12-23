@@ -55,6 +55,23 @@ free-text notes remain public in both formats. Check exits with 0 for success,
 
 ## Review existing credits
 
+Use the [import guide](docs/guide/import.md) for plain lists, handles,
+Markdown, Git and npm contacts, simple RST links, Django-style URLs,
+Pygments descriptions and obfuscated contacts.
+
+```sh
+authors detect CONTRIBUTORS.md
+authors import CONTRIBUTORS.md --dry-run
+authors import CONTRIBUTORS.md --format json > review.json
+authors import CONTRIBUTORS.md --report > AUTHORS.draft
+```
+
+Use a fresh destination. Shell redirection can truncate an existing file.
+Unresolved lines block draft generation. The JSON report preserves original
+lines and may include personal information. Bare labels require
+`--dialect plain` on a verified names-only list. The importer performs
+no natural language processing or identity lookups.
+
 - `authors inspect AUTHORS.md` labels each source line for human review,
   including original text and contact details. Run it locally. Preserve prose,
   aliases, intentional obfuscation and license annotations when migrating.
@@ -81,13 +98,21 @@ documents expose `.source` (original bytes), `.warnings`, `.to_json()` and
 ## Development
 
 Run `python -m pytest` with pytest installed. Open `docs/index.html` locally
-to try the templates. The static site has no build step. The separate
+to try the templates. The separate
 `collect_examples` research tool uses the development dependencies.
+
+## Documentation
+
+Zensical builds the [guide](docs/guide/index.md) into `site/guide/`.
+Run `uv run --locked --only-group docs zensical serve` for local preview or
+`uv run --locked --only-group docs zensical build --clean --strict` to build.
+[Read the Docs configuration](.readthedocs.yaml) publishes the guide on its
+own when the repository is connected to a Read the Docs project.
 
 ## GitHub Pages
 
 The [Pages workflow](.github/workflows/pages.yml) checks pull requests and
-publishes only `docs/` from `main` to
+publishes the interactive homepage and generated guide from `main` to
 [Keep an AUTHORS File](https://matthewdeanmartin.github.io/keepanauthorsfile/).
 Use GitHub Actions as the Pages source. To republish, run **Verify and
 publish GitHub Pages** on `main` in the Actions tab.

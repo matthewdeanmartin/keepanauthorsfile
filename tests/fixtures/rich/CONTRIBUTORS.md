@@ -1,0 +1,2 @@
+- [Patrick Arminio](https://github.com/patrick91)
+- [Gregory Beauregard](https://github.com/GBeauregard/pyffstream)

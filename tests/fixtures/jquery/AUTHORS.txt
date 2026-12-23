@@ -1,0 +1,2 @@
+John Resig <jeresig@gmail.com>
+Gilles van den Hoven <gilles0181@gmail.com>

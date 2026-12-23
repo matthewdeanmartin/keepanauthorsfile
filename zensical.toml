@@ -1,0 +1,18 @@
+[project]
+site_name = "Keep an AUTHORS File"
+site_description = "Import, validate and publish open source AUTHORS files with Python and the authors CLI."
+repo_url = "https://github.com/matthewdeanmartin/keepanauthorsfile"
+docs_dir = "docs/guide"
+site_dir = "site/guide"
+nav = [
+  { "Getting started" = "index.md" },
+  { "Import existing credits" = "import.md" },
+  { "AUTHORS file format" = "format.md" },
+  { "CLI reference" = "cli.md" },
+  { "Python API" = "api.md" },
+  { "Examples and credits" = "examples.md" },
+]
+
+[project.theme]
+variant = "modern"
+features = ["content.code.copy", "navigation.footer", "navigation.top"]

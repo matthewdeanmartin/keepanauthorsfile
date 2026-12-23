@@ -1,0 +1,11 @@
+# Authors
+
+Ren <ren@example.org> (https://example.org/ren)
+@orbit@social.example
+https://example.org/users/17
+- 山田
+- [Sky](https://example.org/sky)
+    Luz <https://example.org/luz>
+* Rae -- Parser and lexer
+- Jo `@jo <https://example.org/jo>`_.
+-Ira <ira _at_ example.org>

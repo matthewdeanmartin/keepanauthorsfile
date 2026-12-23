@@ -118,7 +118,7 @@ def test_inspect():
     assert len(report) == len(rows)
     for line, source in zip(report, rows, strict=True):
         assert line.endswith(source)
-    assert "described credit" in report[2] and "review" in report[-1]
+    assert "pygments" in report[2] and "review" in report[-1]
 
 
 def cli(tmp_path, *args):

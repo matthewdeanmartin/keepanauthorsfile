@@ -87,10 +87,15 @@ jobs:
           uv run --no-sync authors check
           node --check docs/example.js
           test -s docs/style.css
+      - name: Build searchable documentation and interactive homepage
+        run: |
+          uv run --no-sync zensical build --clean --strict
+          test -s site/guide/import/index.html
+          cp docs/{index.html,example.js,style.css,authors-design.md} site/
       - uses: actions/upload-pages-artifact@v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
-          path: docs
+          path: site
 
   deploy:
     needs: [verify-lockfile, audit, test]
