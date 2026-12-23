@@ -1,0 +1,108 @@
+name: Verify and publish GitHub Pages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify direct and transitive Actions dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          verifier="$RUNNER_TEMP/gh-actions-lock"
+          gh release download v0.5.1 --repo github/gh-actions-lock --pattern linux-amd64 --output "$verifier"
+          echo "94009f287cfcc046ff371824824c203a8a44c981ca2dac344052744897c29c3a  $verifier" | sha256sum --check
+          chmod +x "$verifier"
+          "$verifier" --verify
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: '0.13.4'
+          enable-cache: false
+      - name: Audit workflows with zizmor
+        run: |
+          uvx zizmor==1.33.1 --offline --format sarif .github/workflows > "$RUNNER_TEMP/zizmor.sarif"
+          uvx zizmor==1.33.1 --offline .github/workflows
+      - uses: actions/upload-artifact@v7.0.2
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: workflow-audit
+          path: ${{ runner.temp }}/zizmor.sarif
+
+  report:
+    needs: audit
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: workflow-audit
+      - uses: github/codeql-action/upload-sarif@v4.39.7
+        with:
+          sarif_file: zizmor.sarif
+          category: zizmor
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: '0.13.4'
+          enable-cache: false
+      - name: Test the locked package and published examples
+        run: |
+          uv sync --locked --python 3.13
+          uv run --no-sync pytest -q
+          uv run --no-sync authors check
+          node --check docs/example.js
+          test -s docs/style.css
+      - uses: actions/upload-pages-artifact@v5.0.1
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: docs
+
+  deploy:
+    needs: [verify-lockfile, audit, test]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5.0.1
+        id: deployment

@@ -1,0 +1,46 @@
+* {box-sizing:border-box}
+:root {--blue:#273ae2;--paper:#faf8f2;--ink:#19192a;--mono:Consolas,"Courier New",monospace}
+body {margin:auto;width:min(1180px,90%);background:var(--paper);color:var(--ink);font:18px/1.6 Arial,sans-serif}
+a {color:var(--blue);text-underline-offset:4px}
+header,footer,nav,.brand,.bar,.choices,.actions {display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap}
+header,footer,.bar {justify-content:space-between}
+header,footer {padding:24px 0;font-size:16px}
+header a,.jump {text-decoration:none;font-weight:bold;color:inherit}
+header a:hover,.jump:hover {color:var(--blue);text-decoration:underline}
+.brand {gap:10px;font-size:20px;letter-spacing:-.7px}
+strong {font:40px/1 Arial;color:var(--blue)}
+section,footer {border-top:1.5px solid}
+section {display:grid;grid-template-columns:1fr 2.4fr;gap:5%;padding:72px 0}
+section>div {min-width:0;max-width:760px}
+.hero {grid-template-columns:1fr 1.06fr;align-items:center;padding:7% 0 9%}
+.hero p {font-size:clamp(18px,1.6vw,22px);max-width:465px}
+.tag,.bar {font:bold 14px/1.5 var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--blue)}
+h1,h2,h3 {letter-spacing:-.06em;line-height:1.03;margin:0}
+h1 {font-size:clamp(54px,7.4vw,98px);margin:32px 0 24px;line-height:.93}
+em {font-style:normal;color:var(--blue)}
+h2 {font-size:clamp(38px,4.2vw,58px)}
+h3 {font-size:26px;margin-top:40px;letter-spacing:-.035em}
+.jump {border-bottom:2px solid;display:inline-block;margin-top:12px}
+.example {background:white;border:2px solid;box-shadow:9px 9px var(--ink)}
+.bar {color:white;background:var(--blue);padding:14px 24px;border-bottom:2px solid var(--ink)}
+.choices,.actions {gap:10px;padding:18px 24px}
+button,.actions a {cursor:pointer;color:inherit;background:transparent;border:1px solid;border-radius:24px;padding:7px 15px;font:bold 14px Arial}
+button:hover,.actions a:hover {background:#e8e9ff}
+button[aria-pressed=true],#copy {background:var(--ink);color:white}
+#copy:hover {background:var(--blue)}
+pre,code {font:16px/1.6 var(--mono);background:#eeedf6;overflow-wrap:anywhere;white-space:pre-wrap}
+code {padding:2px 4px}
+pre {padding:24px}
+#template {background:white;padding:6px 24px;margin:0;min-height:320px}
+.actions {border-top:1px dashed #999;font-size:14px}
+.actions a {border:none}
+@media(max-width:850px){
+  section,.hero {grid-template-columns:100%;gap:28px;padding:46px 0}
+  h1 {font-size:min(17vw,100px)}
+  header,nav {gap:14px}
+  .bar,.choices,.actions,pre,#template {padding:14px}
+  pre,code {font-size:14px}
+  button,.actions a {padding:7px 10px}
+  .example {margin-right:8px;box-shadow:6px 6px}
+  .choices {gap:6px}
+}

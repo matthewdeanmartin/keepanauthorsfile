@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUTHORS file format, examples and template | Keep an AUTHORS File</title>
+<meta name="description" content="Learn how to write an AUTHORS file for an open source project. Copy a plain text template, credit organizations and pseudonyms, and validate or export to JSON.">
+<meta property="og:title" content="Keep an AUTHORS File">
+<meta property="og:description" content="A plain text standard for software authorship, public contact details and attribution.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to write an AUTHORS file",
+  "description": "A plain text format for software authorship, attribution and public contact details, with templates and a Python validator.",
+  "inLanguage": "en",
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "Keep an AUTHORS File",
+    "programmingLanguage": "Python",
+    "codeRepository": "https://github.com/matthewdeanmartin/keepanauthorsfile"
+  }
+}
+</script>
+<link rel="stylesheet" href="style.css">
+<script defer src="example.js"></script>
+</head>
+<body>
+<header><a class="brand" href="./"><strong>✳</strong> Keep an AUTHORS File</a>
+<nav><a href="#guide">Guide</a><a href="#format">Format</a><a href="#tools">CLI</a><a href="https://github.com/matthewdeanmartin/keepanauthorsfile">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><div class="tag">Software attribution &nbsp; / &nbsp; Draft 0.1</div>
+<h1>Keep an<br><em>AUTHORS</em><br>File.</h1>
+<p>An AUTHORS file records who made your software. Give people and organizations credit in a plain text file that tools can read.</p>
+<a class="jump" href="#guide">How to write one ↓</a></div>
+<div class="example">
+<div class="bar"><b>AUTHORS</b><span>UTF-8</span></div>
+<div class="choices" role="group" aria-label="Choose a template">
+<button aria-pressed="true" data-example="project">Project</button>
+<button aria-pressed="false" data-example="profiles">Profiles</button>
+<button aria-pressed="false" data-example="minimal">Minimal</button></div>
+<pre id="template"># AUTHORS 0.1
+# We credit authors of code and docs.
+
+Ren Ito
+# | Designed the parser.
+
+@luz (https://example.org/luz)
+# | Translated the user guide.
+
+Orbit Studio &lt;team@example.org&gt;
+# @organization
+# | Created the icons.</pre>
+<div class="actions"><button id="copy">Copy template</button><a id="save" download="AUTHORS">Download ↓</a><span role="status"></span></div>
+</div>
+</section>
+<section id="guide"><div class="tag">01 / Guide</div><div>
+<h2>How to write an AUTHORS file</h2>
+<p>Create <code>AUTHORS</code> beside your README and LICENSE. Start with the version line. Then add a comment explaining who qualifies, and give each author a line.</p>
+<h3>Who belongs in AUTHORS?</h3>
+<p>List the people and organizations responsible for the work. Include documentation, design, translations and code if they fit your policy. Keep historical credit when a maintainer steps down. Pick an order and explain it.</p>
+<h3>How do I credit a pseudonymous author?</h3>
+<p>Use the public identity they chose. A profile URL alone works. For a GitHub username, Bluesky or X handle, add a profile link to identify the service. A Mastodon address such as <code>@luz@social.example</code> includes its server. For a numeric account, write <code>stackoverflow.com/users/12345</code> or use the full profile URL. Never guess a real name or publish a private address.</p>
+<h3>What about copyright and contact details?</h3>
+<p>Authors can provide a public mailbox or profile for contact. If your project uses AUTHORS for copyright attribution, say so in a comment and preserve existing notices. The format records attribution without deciding ownership or permissions. Keep any required source links, license terms and notices with reused work.</p>
+<h3>AUTHORS, CONTRIBUTORS, THANKS or GENERATORS.md?</h3>
+<p>Use CONTRIBUTORS for wider participation and THANKS for acknowledgments. Gratitude alone implies no rights. Document AI models, code generators, build tools and their inputs in a separate <a href="https://github.com/matthewdeanmartin/keepanauthorsfile/blob/HEAD/GENERATORS.md">GENERATORS.md</a>. That filename is a suggestion.</p>
+</div></section>
+<section id="format"><div class="tag">02 / Draft 0.1</div><div>
+<h2>AUTHORS file format</h2>
+<p>Use UTF-8 without a byte order mark. Put <code># AUTHORS 0.1</code> first. Add at least one entry. Choose any of these forms.</p>
+<pre>Name
+Name &lt;email&gt;
+Name (https://example.org)
+Name &lt;email&gt; (https://example.org)
+https://example.org/profile</pre>
+<p>Separate fields with one space. Names can use Unicode. Reserve angle brackets and parentheses for contact fields. Use HTTP or HTTPS links without credentials. A profile URL on its own supplies both the public name and the link.</p>
+<p>Add <code># @organization</code> or <code># @person</code> under an entry to declare its kind. Use <code># | </code> for each line of description. A blank line or ordinary comment ends the annotations. Tools preserve order and never merge names.</p>
+<p>See the <a href="authors-design.md">complete rules and design notes</a>. The familiar entry syntax follows <a href="https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#default-values">npm’s AUTHORS convention</a>. Readers that skip comments miss the annotations.</p>
+</div></section>
+<section id="tools"><div class="tag">03 / Python CLI</div><div>
+<h2>Validate and export AUTHORS</h2>
+<p>With Python 3.13 or newer, install from the <a href="https://github.com/matthewdeanmartin/keepanauthorsfile">source repository</a>. Run the remaining commands in your project.</p>
+<pre>python -m pip install .
+authors init --name "@luz"
+authors check
+authors export &gt; authors.json
+authors render &gt; credits.md</pre>
+<p>JSON includes public email fields. Markdown omits them by default. Use <code>authors inspect AUTHORS.md</code> to review a legacy file line by line. Run <code>authors suggest</code> to review Git authors and co-authors locally. Only add people after checking their preferred public identity.</p>
+</div></section>
+</main>
+<footer>Keep an AUTHORS File &nbsp; / &nbsp; Draft 0.1 <a href="#">Back to top ↑</a></footer>
+</body></html>
