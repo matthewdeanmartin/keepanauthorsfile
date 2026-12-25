@@ -11,6 +11,11 @@ dependencies =[
 
 ]
 
+[project.urls]
+Homepage = "https://matthewdeanmartin.github.io/keepanauthorsfile/"
+Repository = "https://github.com/matthewdeanmartin/keepanauthorsfile"
+Documentation = "https://keepanauthorsfile.readthedocs.io/en/latest/"
+
 [dependency-groups]
 docs = ["zensical>=0.0.29"]
 dev = [
