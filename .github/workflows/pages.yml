@@ -54,6 +54,9 @@ jobs:
           uv run --no-sync zensical build --clean --strict
           test -s site/guide/import/index.html
           cp docs/{index.html,example.js,style.css,authors-design.md} site/
+      - name: Apply security policies to the built pages
+        working-directory: .
+        run: python3 -X utf8 .github/pages_policy.py site
       - uses: actions/upload-pages-artifact@v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
